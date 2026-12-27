@@ -30,20 +30,24 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Implement focused React route components that consume the shared API client. Preserve loading, empty, success, and accessible error states for all four capabilities.
+- Logic tier decision: Keep HTTP concerns in Express routes and validation/data operations in `octofitService.ts`. Return deliberate 4xx responses for invalid input or missing records rather than exposing database cast errors.
+- Data tier decision: Add required Mongoose validation to the existing models, preserve seeded records and sentinel data, and keep seed operations idempotent.
+- Activity tracking approach: Validate `userId` and `teamId` as ObjectIds and verify that both referenced records exist. Create activities with the submitted references, type, and minutes; compute positive points and set `occurredAt`.
+- Team management approach: Require a team name and mascot, default members to an empty array, validate submitted member references, and expose teams with their member IDs.
+- Leaderboard approach: Aggregate `Activity.points` by team, sort totals descending, and assign a 1-based rank to each team entry.
+- Workout suggestions approach: Resolve the user by email, derive or match an appropriate workout focus from the user's goal or recent activity, and return a clear reason with the suggested workout. Return 404 for an unknown email.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
 - Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
+- Data-tier implementation order: Add and verify Mongoose required fields and defaults before implementing API behavior.
 - API command: `npm run test:api --prefix octofit-tracker/backend`
+- API implementation order: Implement activity/team validation and creation, then leaderboard aggregation, then user-specific workout suggestions.
 - Frontend command: `npm test --prefix octofit-tracker/frontend`
+- Frontend implementation order: After the API contract passes, replace placeholder cards and implement loading, empty, success, and accessible failure states.
 - Backend build command: `npm run build --prefix octofit-tracker/backend`
 - Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- Completion check: Run all three test suites and both builds after the implementation order is complete; do not push or open a pull request.
